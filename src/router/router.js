@@ -8,7 +8,7 @@ const routes = [
   {
     path: '/', // 주소에 아무것도 없는 상태면
     redirect: '/posts' // posts로 연결되게 해주는것 
-  }
+  },
   {
     path: '/posts', // 라우팅 경로 설정
     component: PostIndex // 해당 경로로 이동할 때 렌더링할 컴포넌트 지정
