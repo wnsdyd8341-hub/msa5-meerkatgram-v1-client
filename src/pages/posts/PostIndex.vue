@@ -1,0 +1,82 @@
+<script setup>
+import { onBeforeMount, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import myAxios from '../../api/myAxios';
+
+const posts = ref([]);
+const nextPage = ref(0);
+const hasNext = ref(true);
+
+const getPagination = async() =>{
+  try {
+    const params = {
+      page : nextPage.value
+    };
+    // myAxios.get 구조에 두번째가 여러가지 속성을? 담아줄수있슴 
+    // 쿼리 파라미터를 보낼때 값을 담아서 보낼수있슴 
+    const response = await myAxios.get('/api/posts', {params}); // 이 주소에 있는 데이터를 가져오는것?
+    posts.value.push(...response.data.payload.posts);
+    nextPage.value = response.data.payload.page + 1; // 다음 페이지로 요청 보내기 위해서
+    hasNext.value = response.data.payload.hasNext;
+    console.log(response);
+  } catch (error) {
+    console.error(error);
+  }
+}
+// 라이프 사이클 훅스
+onBeforeMount(getPagination); // 마운트되기전
+
+</script>
+
+<template>
+  <main class="page">
+    <div class="post-grid">
+      <div v-for="post in posts" :key="post.id">
+        <RouterLink class="post-thumb" :to="`/posts/${post.id}`">
+          <img :src="post.image" alt="">
+        </RouterLink>  
+      </div>    
+    </div>
+    <div class="more">
+      <button v-if="hasNext"
+      class="btn btn-outline" @click="getPagination">더보기</button>
+    </div>
+  </main>
+</template>
+
+<style scoped>
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+.post-thumb {
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+}
+.post-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
+/* 화면 폭 768px 이상 */
+@media (min-width: 768px) {
+  .post-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+
+</style>
